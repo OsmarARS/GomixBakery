@@ -50,17 +50,17 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
 
     public async Task<ErrorOr<ReadBreadDto>> UpdateAsync(int id, UpdateBreadDto updateDto)
     {
-        var bread = await context.Breads.FindAsync(id);
+        var existingBread = await context.Breads.FindAsync(id);
 
-        if (bread is null)
+        if (existingBread is null)
         {
             return BreadErrors.BreadNotFound(id);
         }
         
-        mapper.UpdateEntity(updateDto, bread);
+        mapper.UpdateEntity(updateDto, existingBread);
         await context.SaveChangesAsync();
 
-        var readDto = mapper.ToReadDto(bread);
+        var readDto = mapper.ToReadDto(existingBread);
         return readDto;
     }
 

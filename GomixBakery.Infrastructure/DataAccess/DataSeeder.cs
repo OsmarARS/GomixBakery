@@ -13,6 +13,8 @@ public static class DataSeeder
 
         if (!await dbContext.Breads.AnyAsync())
         {
+            await dbContext.Database.BeginTransactionAsync();
+            
             var now = DateTime.Now;
 
             var categories = new List<Category>
@@ -47,6 +49,8 @@ public static class DataSeeder
 
             await dbContext.Breads.AddRangeAsync(breads);
             await dbContext.SaveChangesAsync();
+
+            await dbContext.Database.CommitTransactionAsync();
         }
     }
 }

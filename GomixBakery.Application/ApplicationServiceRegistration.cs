@@ -9,8 +9,13 @@ public static class ApplicationServiceRegistration
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        // Business logic services
         services.AddScoped<IBreadService, BreadService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        
+        // Mappers
         services.AddScoped<BreadMapper>();
+        services.AddScoped<CategoryMapper>();
 
         return services;
     }
