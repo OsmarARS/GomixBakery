@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GomixBakery.Application/GomixBakery.Application.csproj" />
+  <Project Path="GomixBakery.Domain/GomixBakery.Domain.csproj" />
+  <Project Path="GomixBakery.Infrastructure/GomixBakery.Infrastructure.csproj" />
+  <Project Path="GomixBakery/GomixBakery.csproj" />
+</Solution>
