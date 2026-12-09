@@ -17,6 +17,6 @@ public record UpdateBreadDto
     public required string Recipe { get; init; }
 
     [Required]
-    [Range(0, int.MaxValue)]
+    [Range(1, int.MaxValue)]
     public required int CategoryId { get; init; }
 }

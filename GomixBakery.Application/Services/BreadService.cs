@@ -14,6 +14,7 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
     {
         var breads = await context.Breads
             .AsNoTracking()
+            .Include(bread => bread.Category)
             .ToListAsync();
 
         var readDtos = breads.Select(bread =>
@@ -27,6 +28,7 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
     {
         var bread = await context.Breads
             .AsNoTracking()
+            .Include(bread => bread.Category)
             .FirstOrDefaultAsync(bread => bread.Id == id);
 
         if (bread is null)
@@ -39,6 +41,14 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
 
     public async Task<ErrorOr<ReadBreadDto>> CreateAsync(CreateBreadDto createDto)
     {
+        var category = await context.Categories
+            .FirstOrDefaultAsync(category => category.Id == createDto.CategoryId);
+
+        if (category is null)
+        {
+            return BreadErrors.CategoryNotFound(createDto.CategoryId);
+        }
+        
         var bread = mapper.ToEntity(createDto);
 
         context.Breads.Add(bread);
@@ -50,11 +60,21 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
 
     public async Task<ErrorOr<ReadBreadDto>> UpdateAsync(int id, UpdateBreadDto updateDto)
     {
-        var existingBread = await context.Breads.FindAsync(id);
+        var existingBread = await context.Breads
+            .Include(bread => bread.Category)
+            .FirstOrDefaultAsync(bread => bread.Id == id);
 
         if (existingBread is null)
         {
             return BreadErrors.BreadNotFound(id);
+        }
+        
+        var category = await context.Categories
+            .FirstOrDefaultAsync(category => category.Id == updateDto.CategoryId);
+        
+        if (category is null)
+        {
+            return BreadErrors.CategoryNotFound(updateDto.CategoryId);
         }
         
         mapper.UpdateEntity(updateDto, existingBread);
@@ -77,5 +97,27 @@ public class BreadService(GomixBakeryDbContext context, BreadMapper mapper) : IB
         await context.SaveChangesAsync();
 
         return Result.Deleted;
+    }
+
+    public async Task<ErrorOr<Updated>> ModifyStatusAsync(int id)
+    {
+        var breadToBeModifiedExist = await context.Breads
+            .AsNoTracking()
+            .AnyAsync(bread => bread.Id == id);
+        
+        if (!breadToBeModifiedExist)
+        {
+            BreadErrors.BreadNotFound(id);
+        }
+
+        var rowModified = await context.Database
+            .ExecuteSqlInterpolatedAsync($"EXEC dbo.ChangeBreadStatus {id}") > 0;
+
+        if (!rowModified)
+        {
+            return BreadErrors.BreadStatusNotModified(id);
+        }
+
+        return Result.Updated;
     }
 }

@@ -54,8 +54,7 @@ public class CategoryService(GomixBakeryDbContext context, CategoryMapper mapper
     public async Task<ErrorOr<ReadCategoryDto>> UpdateAsync(int id, UpdateCategoryDto updateDto)
     {
         var existingCategory = await context.Categories
-            .AsNoTracking()
-            .FirstOrDefaultAsync(category => category.Id == id);
+            .FindAsync(id);
 
         if (existingCategory is null)
         {

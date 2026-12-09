@@ -80,4 +80,20 @@ public class BreadsController(IBreadService breadService) : WebApiController
 
         return NoContent();
     }
+
+    [HttpPatch("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult> Modify(int id)
+    {
+        var result = await breadService.ModifyStatusAsync(id);
+
+        if (result.IsError)
+        {
+            return Problem(result.FirstError);
+        }
+
+        return NoContent();
+    }
 }

@@ -8,6 +8,8 @@ public class GomixBakeryDbContext(DbContextOptions<GomixBakeryDbContext> options
 {
     public DbSet<Bread> Breads => Set<Bread>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<Status> Statuses => Set<Status>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = new())
     {
