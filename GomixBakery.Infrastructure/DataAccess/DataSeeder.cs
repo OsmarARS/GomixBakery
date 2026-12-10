@@ -17,6 +17,7 @@ public static class DataSeeder
             
             var now = DateTime.Now;
 
+            // Categories
             var categories = new List<Category>
             {
                 new() { Name = "Panes tradicionales", IsAvailable = true, DateCreated = now, DateModified = now },
@@ -28,6 +29,7 @@ public static class DataSeeder
             await dbContext.Categories.AddRangeAsync(categories);
             await dbContext.SaveChangesAsync();
 
+            // Breads
             var breads = new List<Bread>
             {
                 new() { Name = "Pan campesino", Description = "Pan rústico de corteza crujiente y miga suave.", Recipe = "Mezclar harina, agua, levadura y sal; amasar, dejar levar, formar y hornear hasta dorar.", CategoryId = categories[0].Id, IsAvailable = true, Price = 10, DateCreated = now, DateModified = now },
@@ -48,6 +50,18 @@ public static class DataSeeder
             };
 
             await dbContext.Breads.AddRangeAsync(breads);
+            await dbContext.SaveChangesAsync();
+            
+            // Statuses
+            var statuses = new List<Status>
+            {
+                new() { Description = "Ordenado" },
+                new() { Description = "En Proceso" },
+                new() { Description = "Horneado" },
+                new() { Description = "Entregado" },
+            };
+            
+            await dbContext.Statuses.AddRangeAsync(statuses);
             await dbContext.SaveChangesAsync();
 
             await dbContext.Database.CommitTransactionAsync();

@@ -22,21 +22,6 @@ namespace GomixBakery.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BreadOrder", b =>
-                {
-                    b.Property<int>("BreadsId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("OrdersId")
-                        .HasColumnType("int");
-
-                    b.HasKey("BreadsId", "OrdersId");
-
-                    b.HasIndex("OrdersId");
-
-                    b.ToTable("BreadOrder");
-                });
-
             modelBuilder.Entity("GomixBakery.Domain.Entities.Bread", b =>
                 {
                     b.Property<int>("Id")
@@ -129,12 +114,46 @@ namespace GomixBakery.Infrastructure.Migrations
                     b.Property<int>("Phone")
                         .HasColumnType("int");
 
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Total")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("StatusId");
+
                     b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("GomixBakery.Domain.Entities.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BreadId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnitPrice")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BreadId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItem");
                 });
 
             modelBuilder.Entity("GomixBakery.Domain.Entities.Status", b =>
@@ -154,21 +173,6 @@ namespace GomixBakery.Infrastructure.Migrations
                     b.ToTable("Statuses");
                 });
 
-            modelBuilder.Entity("BreadOrder", b =>
-                {
-                    b.HasOne("GomixBakery.Domain.Entities.Bread", null)
-                        .WithMany()
-                        .HasForeignKey("BreadsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("GomixBakery.Domain.Entities.Order", null)
-                        .WithMany()
-                        .HasForeignKey("OrdersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GomixBakery.Domain.Entities.Bread", b =>
                 {
                     b.HasOne("GomixBakery.Domain.Entities.Category", "Category")
@@ -180,9 +184,49 @@ namespace GomixBakery.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("GomixBakery.Domain.Entities.Order", b =>
+                {
+                    b.HasOne("GomixBakery.Domain.Entities.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("GomixBakery.Domain.Entities.OrderItem", b =>
+                {
+                    b.HasOne("GomixBakery.Domain.Entities.Bread", "Bread")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("BreadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GomixBakery.Domain.Entities.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bread");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("GomixBakery.Domain.Entities.Bread", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
             modelBuilder.Entity("GomixBakery.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Breads");
+                });
+
+            modelBuilder.Entity("GomixBakery.Domain.Entities.Order", b =>
+                {
+                    b.Navigation("OrderItems");
                 });
 #pragma warning restore 612, 618
         }

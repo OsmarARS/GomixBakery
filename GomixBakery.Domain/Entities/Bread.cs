@@ -10,5 +10,5 @@ public class Bread : BaseEntity
     public int Price { get; set; }
     public Category? Category { get; set; }
     public required int CategoryId { get; set; }
-    public ICollection<Order> Orders { get; set; } = [];
+    public ICollection<OrderItem> OrderItems { get; set; } = [];
 }
